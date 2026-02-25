@@ -16,10 +16,22 @@ from app.services.rag_service import RAGService, get_rag_service
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/chat", tags=["chat"])
+router = APIRouter(
+    prefix="/chat",
+    tags=["Chat"],
+    responses={
+        503: {"description": "Google API key not configured"},
+        500: {"description": "Internal server error"},
+    },
+)
 
 
-@router.post("", response_model=ChatResponse)
+@router.post(
+    "",
+    response_model=ChatResponse,
+    summary="Ask a question",
+    description="Send a question and get an AI-generated answer based on the RAG knowledge base. Answers are derived **only** from retrieved documents.",
+)
 async def chat(
     request: ChatRequest,
     db: Annotated[AsyncSession, Depends(get_db)],

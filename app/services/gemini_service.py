@@ -1,11 +1,12 @@
 """
 Gemini LLM service for generating answers.
 Uses gemini-1.5-flash for fast, cost-effective responses.
+Uses google-genai SDK (replaces deprecated google-generativeai).
 """
 import logging
 from typing import List
 
-import google.generativeai as genai
+from google import genai
 
 from app.core.config import get_settings
 
@@ -20,9 +21,8 @@ class GeminiService:
 
     def __init__(self) -> None:
         settings = get_settings()
-        if settings.GOOGLE_API_KEY:
-            genai.configure(api_key=settings.GOOGLE_API_KEY)
-        self.model = genai.GenerativeModel(settings.GEMINI_MODEL)
+        self.client = genai.Client(api_key=settings.GOOGLE_API_KEY or "")
+        self.model_name = settings.GEMINI_MODEL
 
     def generate_answer(self, question: str, context_docs: List[str]) -> str:
         """
@@ -48,8 +48,12 @@ Question: {question}
 Answer:"""
 
         try:
-            response = self.model.generate_content(prompt)
-            return response.text.strip() if response.text else "I don't know"
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt,
+            )
+            text = response.text if hasattr(response, "text") else str(response)
+            return text.strip() if text else "I don't know"
         except Exception as e:
             logger.exception("Gemini API error: %s", e)
             raise

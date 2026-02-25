@@ -11,5 +11,5 @@ pgvector>=0.2.4
 python-dotenv>=1.0.0
 pydantic-settings>=2.1.0
 
-# Google Gemini
-google-generativeai>=0.4.0
+# Google Gemini (new unified SDK - replaces deprecated google-generativeai)
+google-genai>=1.0.0

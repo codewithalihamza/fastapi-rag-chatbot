@@ -1,11 +1,12 @@
 """
 Embedding service using Google Gemini text-embedding-004.
 Converts text into dense vector representations for semantic similarity search.
+Uses google-genai SDK (replaces deprecated google-generativeai).
 """
 import logging
 from typing import List
 
-import google.generativeai as genai
+from google import genai
 
 from app.core.config import get_settings
 
@@ -21,8 +22,7 @@ class EmbeddingService:
 
     def __init__(self) -> None:
         settings = get_settings()
-        if settings.GOOGLE_API_KEY:
-            genai.configure(api_key=settings.GOOGLE_API_KEY)
+        self.client = genai.Client(api_key=settings.GOOGLE_API_KEY or "")
         self.model_name = settings.EMBEDDING_MODEL
 
     def get_embedding(
@@ -36,12 +36,12 @@ class EmbeddingService:
         - retrieval_query: for search queries (user questions)
         - retrieval_document: for documents being indexed
         """
-        result = genai.embed_content(
+        result = self.client.models.embed_content(
             model=self.model_name,
-            content=text,
-            task_type=task_type,
+            contents=text,
         )
-        return result["embedding"]
+        embed = result.embeddings[0]
+        return list(embed.values) if hasattr(embed, "values") else list(embed)
 
     def get_embeddings(
         self,

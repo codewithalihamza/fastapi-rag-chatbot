@@ -1,6 +1,6 @@
 # FastAPI RAG Chatbot
 
-Production-ready RAG (Retrieval-Augmented Generation) chatbot backend using Google Gemini and PostgreSQL with pgvector.
+RAG (Retrieval-Augmented Generation) chatbot backend using Google Gemini and PostgreSQL with pgvector.
 
 ## Tech Stack
 
@@ -10,66 +10,55 @@ Production-ready RAG (Retrieval-Augmented Generation) chatbot backend using Goog
 - **Google Generative AI** - Gemini embeddings & generation (free tier)
 - **python-dotenv** - Environment configuration
 
-## Project Structure
+## Prerequisites
 
-```
-app/
-├── main.py              # Application entry, lifespan, middleware
-├── core/
-│   ├── config.py        # Settings from env
-│   └── logging_config.py
-├── database.py          # Async engine & session
-├── models.py            # Document model (pgvector)
-├── schemas.py           # Pydantic request/response
-├── routes/
-│   └── chat.py          # POST /chat
-└── services/
-    ├── embedding_service.py  # Gemini text-embedding-004
-    ├── rag_service.py       # RAG pipeline
-    └── gemini_service.py    # gemini-1.5-flash
-```
+1. **Python 3.11+**
+2. **PostgreSQL** with **pgvector** extension
+   - Install pgvector: https://github.com/pgvector/pgvector#installation
+   - Or use a cloud PostgreSQL with pgvector (e.g. Supabase, Neon)
+3. **Google API Key** from [Google AI Studio](https://aistudio.google.com/apikey)
 
-## Quick Start
+## How to Run
 
-### 1. Get Google API Key
-
-1. Go to [Google AI Studio](https://aistudio.google.com/apikey)
-2. Create a free API key
-
-### 2. Using Docker Compose (Recommended)
+### 1. Create virtual environment
 
 ```bash
-# Copy env and add your API key
-cp .env.example .env
-# Edit .env: set GOOGLE_API_KEY=your_key
-
-# Start Postgres + API
-docker-compose up -d
-
-# API: http://localhost:8000
-# Docs: http://localhost:8000/docs
-```
-
-### 3. Local Development
-
-```bash
-# Create virtual environment
 python -m venv venv
-venv\Scripts\activate   # Windows
-# source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate          # Windows
+# source venv/bin/activate      # Linux/Mac
+```
 
-# Install dependencies
+### 2. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
 
-# Start Postgres (Docker)
-docker-compose up -d postgres
+### 3. Configure environment
 
-# Copy env and set GOOGLE_API_KEY
-cp .env.example .env
+Create `.env` in the project root (or copy from `.env.example`):
 
-# Run API
+```
+GOOGLE_API_KEY=your_api_key_here
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/rag_chatbot
+```
+
+- Create the database: `CREATE DATABASE rag_chatbot;`
+- Ensure pgvector is enabled in your PostgreSQL instance
+
+### 4. Run the app
+
+```bash
 uvicorn app.main:app --reload
 ```
+
+- **API**: http://localhost:8000
+- **Swagger docs**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+
+## Swagger Documentation
+
+Open **http://localhost:8000/docs** for interactive API documentation. Use **Try it out** to test the `/chat` endpoint directly from the browser.
 
 ## API
 
@@ -112,13 +101,33 @@ On startup, if the `documents` table is empty, the app seeds:
 - "We provide AI and blockchain services"
 - "We are based in Pakistan"
 
-## How RAG Works
+## Troubleshooting
 
-1. **Embed** - User question → 768-dim vector (text-embedding-004)
-2. **Retrieve** - Vector search: `ORDER BY embedding <-> query_vector LIMIT 3`
-3. **Context** - Concatenate retrieved document contents
-4. **Generate** - Send to Gemini with strict "answer from context only" prompt
-5. **Fallback** - No relevant docs → "I don't know"
+### `password authentication failed for user "postgres"`
+
+PostgreSQL is rejecting the credentials in `DATABASE_URL`. Fix it by:
+
+1. **Set the correct password in `.env`**:
+   ```
+   DATABASE_URL=postgresql://postgres:YOUR_ACTUAL_PASSWORD@localhost:5432/rag_chatbot
+   ```
+
+2. **Ensure the database exists**:
+   ```sql
+   CREATE DATABASE rag_chatbot;
+   ```
+
+3. **Enable pgvector** (if not already):
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+
+### `GOOGLE_API_KEY not configured`
+
+Add your API key to `.env`:
+```
+GOOGLE_API_KEY=your_key_from_aistudio.google.com
+```
 
 ## License
 

@@ -85,9 +85,22 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title=settings.APP_NAME,
-        description="RAG-powered chatbot using Google Gemini and pgvector",
+        description="""
+## RAG Chatbot API
+
+Retrieval-Augmented Generation chatbot powered by **Google Gemini** and **PostgreSQL pgvector**.
+
+- **POST /chat** - Ask questions; answers are generated only from the knowledge base.
+- If no relevant context is found, the response is: *"I don't know"*
+
+### Swagger UI
+Use the **Try it out** button below to test the API interactively.
+        """,
         version="1.0.0",
         lifespan=lifespan,
+        docs_url="/docs",      # Swagger UI
+        redoc_url="/redoc",    # ReDoc (alternative docs)
+        openapi_url="/openapi.json",
     )
 
     # CORS - allow frontend origins
